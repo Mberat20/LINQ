@@ -44,14 +44,13 @@ public sealed class LinqExercises
     public IEnumerable<string> Task05_IsThereAnyInactiveEnrollment()
     {
         bool hasInactive = UniversityData.Enrollments.Any(e => !e.IsActive);
-        return new List<string> { hasInactive ? "Yes" : "No" };
+        return new List<string> { hasInactive ? "True" : "False" };
     }
 
     public IEnumerable<string> Task06_DoAllLecturersHaveDepartment()
     {
-        // All metodu koleksiyondaki tüm elemanlar şarta uyuyor mu diye bakar.
         bool allHaveDepartment = UniversityData.Lecturers.All(l => !string.IsNullOrEmpty(l.Department));
-        return new List<string> { allHaveDepartment ? "Yes" : "No" };
+        return new List<string> { allHaveDepartment ? "True" : "False" };
     }
 
     public IEnumerable<string> Task07_CountActiveEnrollments()
@@ -80,8 +79,8 @@ public sealed class LinqExercises
     {
         return UniversityData.Courses
             .OrderBy(c => c.Title)
-            .Skip(2) // İlk 2 kaydı atla (1. sayfa)
-            .Take(2) // Sonraki 2 kaydı al (2. sayfa)
+            .Skip(2)
+            .Take(2)
             .Select(c => $"{c.Title} ({c.Category})");
     }
 
@@ -115,7 +114,7 @@ public sealed class LinqExercises
     public IEnumerable<string> Task14_AverageGradePerCourse()
     {
         return UniversityData.Enrollments
-            .Where(e => e.FinalGrade != null) // Sadece not girilmişleri al
+            .Where(e => e.FinalGrade != null)
             .Join(UniversityData.Courses, e => e.CourseId, c => c.Id, (e, c) => new { Enrollment = e, Course = c })
             .GroupBy(x => x.Course.Title)
             .Select(group => $"{group.Key} - Avg Grade: {group.Average(x => x.Enrollment.FinalGrade):F2}");
@@ -123,7 +122,6 @@ public sealed class LinqExercises
 
     public IEnumerable<string> Task15_LecturersAndCourseCounts()
     {
-        // GroupJoin kullanarak Left Join mantığı kuruyoruz
         return UniversityData.Lecturers
             .GroupJoin(UniversityData.Courses,
                        lecturer => lecturer.Id,
@@ -140,15 +138,13 @@ public sealed class LinqExercises
             .Select(group => $"{group.Key.FirstName} {group.Key.LastName} - Max Grade: {group.Max(x => x.Enrollment.FinalGrade)}");
     }
 
-    // --- CHALLENGES ---
-
     public IEnumerable<string> Challenge01_StudentsWithMoreThanOneActiveCourse()
     {
         return UniversityData.Enrollments
             .Where(e => e.IsActive)
             .Join(UniversityData.Students, e => e.StudentId, s => s.Id, (e, s) => new { Enrollment = e, Student = s })
             .GroupBy(x => new { x.Student.FirstName, x.Student.LastName })
-            .Where(group => group.Count() > 1) // Sadece 1'den fazla kaydı olanlar (HAVING)
+            .Where(group => group.Count() > 1)
             .Select(group => $"{group.Key.FirstName} {group.Key.LastName} - {group.Count()} active courses");
     }
 
@@ -158,7 +154,7 @@ public sealed class LinqExercises
             .Where(c => c.StartDate.Month == 4 && c.StartDate.Year == 2026)
             .Join(UniversityData.Enrollments, c => c.Id, e => e.CourseId, (c, e) => new { Course = c, Enrollment = e })
             .GroupBy(x => x.Course.Title)
-            .Where(group => group.All(x => x.Enrollment.FinalGrade == null)) // Gruptaki tüm kayıtların FinalGrade'i null olmalı
+            .Where(group => group.All(x => x.Enrollment.FinalGrade == null))
             .Select(group => group.Key);
     }
 
